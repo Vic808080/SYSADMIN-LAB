@@ -39,3 +39,21 @@ Ubuntu checks:
 - No production connectivity, domain credentials or infrastructure reports were used or uploaded.
 
 No artifacts, secrets, or real infrastructure configuration were uploaded. No Azure resource or paid service was created.
+
+
+## Linux security baseline — successful run #15
+Workflow: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46454033888
+
+Run #15 extended the Ubuntu job with:
+- Bash syntax validation of src/linux/get-linux-security-baseline.sh.
+- Report smoke test verifying LinuxSecurityBaseline.txt and CollectionErrors.txt.
+- Checks for SSH service state, effective sshd security directives where sshd exists, UFW/firewalld/nftables availability/status, and sensitive configuration-file permission metadata.
+- No changes are made to SSH, firewall, sudo, accounts or system configuration.
+
+Results:
+- Windows PowerShell 5.1.20348.5773 / Pester 5.9.0: 12 passed, 0 failed, 0 skipped.
+- PowerShell 7.6.10 / Pester 5.9.0: 12 passed, 0 failed, 0 skipped.
+- Ubuntu 26.04.1 LTS: Linux baseline PASS; Linux security baseline PASS; PowerShell network smoke PASS.
+- All three jobs SUCCESS.
+
+The Linux security report may contain security posture and file-permission details. It remains in the ephemeral runner and is not uploaded as an artifact.
