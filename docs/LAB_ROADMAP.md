@@ -11,40 +11,53 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 - No production connectivity or configuration changes.
 - Every test must produce observable evidence. A parser pass is not an integration pass.
 
-## Workstreams
+## Workstreams and current status
+
 ### W1 — Windows / PowerShell
 - [x] Read-only Windows baseline v1.0.2.
 - [x] Windows PowerShell 5.1 CI.
 - [x] PowerShell 7 CI.
-- [ ] Dedicated Windows security baseline and server-role integration tests.
+- [x] Windows security baseline: firewall, Defender, BitLocker, UAC, local Administrators inventory.
+- [x] Read-only AD DS / DNS / DHCP baseline with explicit opt-in switches.
+- [x] Pester suites on both Windows runtimes: PASS 12/12 each.
+- [ ] Live Windows Server role integration: AD DS, DNS, DHCP, IIS, SQL/Exchange/Veeam prerequisites and module checks.
 
 ### W2 — Linux
 - [x] Read-only Linux baseline collector.
-- [x] Bash syntax and report smoke test.
+- [x] Bash syntax and report smoke test on Ubuntu 26.04.1 LTS.
+- [x] Cross-platform PowerShell network script runs on Ubuntu PowerShell 7.6.10.
 - [ ] Rocky Linux and Debian compatibility runs.
 - [ ] systemd, storage, network and firewall deeper checks.
 
 ### W3 — Networking
 - [x] Cross-platform PowerShell DNS/TCP diagnostics.
-- [x] Localhost report smoke test design.
-- [ ] Execute on Windows PowerShell 5.1, PowerShell 7 and Ubuntu.
-- [ ] Add controlled DNS failure, TCP timeout and refused-port fixtures.
+- [x] Localhost report smoke test on Windows PowerShell 5.1, Windows PowerShell 7 and Ubuntu PowerShell 7.
+- [ ] Controlled tests for DNS failure, TCP timeout and refused port.
+- [ ] Routing/interface diagnostics and subnet calculations.
 
 ### W4 — Automation / CI
-- [x] Manual-only Windows and Ubuntu hosted CI planned in workflow.
+- [x] Manual-only Windows and Ubuntu hosted CI.
+- [x] Four Pester suites on Windows runtime matrix.
 - [ ] Reusable test templates and release packaging.
 - [ ] Code quality and static security checks.
 
 ### W5 — Security
-- [ ] Dedicated Windows security baseline.
+- [x] Windows security baseline read-only inventory.
 - [ ] Linux SSH, firewall and patch-state checks.
 - [ ] Secret scanning and repository hygiene.
 - [ ] Hardening recommendations in non-mutating mode.
 
 ### W6 — Directory services / infrastructure
-- [ ] Read-only AD DS / DNS / DHCP baseline scripts.
-- [ ] Mocked unit tests for role-dependent cmdlets.
-- [ ] Isolated role integration lab; no production credentials or network.
+- [x] Read-only AD DS / DNS / DHCP baseline scripts and static tests.
+- [x] Mock-safe no-role report smoke test.
+- [ ] Isolated AD DS / DNS / DHCP integration lab; no production credentials or network.
+- [ ] IIS, SQL Server, Exchange and Veeam read-only prerequisite modules.
+
+## Latest evidence
+Run #14: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46452746480
+- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 12/12 PASS.
+- PowerShell 7.6.10 + Pester 5.9.0: 12/12 PASS.
+- Ubuntu 26.04.1 LTS: Bash baseline and PowerShell network smoke tests PASS.
 
 ## Acceptance gates
 1. Static parsing and prohibited-command scan pass.
