@@ -1,0 +1,55 @@
+name: Windows PowerShell validation
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_public_repo_zero_cost:
+        description: "Confirm public repository and standard free hosted runner only"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sysadmin-lab-windows-validation
+  cancel-in-progress: true
+jobs:
+  validate:
+    if: ${{ github.event.repository.private == false && inputs.confirm_public_repo_zero_cost == true }}
+    runs-on: windows-2022
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Runtime information
+        shell: ${{ matrix.shell }}
+        run: $PSVersionTable | Format-List
+      - name: Import preinstalled Pester 5
+        shell: ${{ matrix.shell }}
+        run: |
+          $module = Get-Module -ListAvailable Pester |
+            Where-Object { $_.Version.Major -eq 5 } |
+            Sort-Object Version -Descending |
+            Select-Object -First 1
+          if (-not $module) { throw 'Pester 5.x is not preinstalled; no downloads are permitted in this zero-cost workflow.' }
+          Import-Module Pester -RequiredVersion $module.Version -Force -ErrorAction Stop
+          Write-Host "Pester $($module.Version)"
+      - name: Parse source and run Pester
+        shell: ${{ matrix.shell }}
+        run: |
+          $source = Join-Path $PWD 'src/Get-WindowsBaseline.ps1'
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($source,[ref]$tokens,[ref]$parseErrors) | Out-Null
+          if ($parseErrors.Count -gt 0) { $parseErrors | Format-List; throw 'AST parser errors found.' }
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests/Get-WindowsBaseline.Tests.ps1'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
