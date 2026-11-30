@@ -2,9 +2,9 @@
 # Read-only Linux baseline collector. Writes reports only to the requested directory.
 set -Eeuo pipefail
 usage(){ printf 'Usage: %s [output-directory]\n' "$0"; }
-if [[ "\${1:-}" == "-h" || "\${1:-}" == "--help" ]]; then usage; exit 0; fi
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then usage; exit 0; fi
 if [[ "$#" -gt 1 ]]; then usage >&2; exit 64; fi
-OUTPUT_DIR="\${1:-\${TMPDIR:-/tmp}/sysadmin-lab-linux-$(date +%Y%m%d_%H%M%S)}"
+OUTPUT_DIR="${1:-${TMPDIR:-/tmp}/sysadmin-lab-linux-$(date +%Y%m%d_%H%M%S)}"
 if [[ -z "$OUTPUT_DIR" ]]; then printf 'ERROR: output directory is empty\n' >&2; exit 64; fi
 mkdir -p -- "$OUTPUT_DIR"
 SUMMARY="$OUTPUT_DIR/Summary.txt"
@@ -32,7 +32,7 @@ section "Operating system"
 if [[ -r /etc/os-release ]]; then
   # shellcheck disable=SC1091
   . /etc/os-release
-  printf 'PRETTY_NAME=%s\nID=%s\nVERSION_ID=%s\n' "\${PRETTY_NAME:-unknown}" "\${ID:-unknown}" "\${VERSION_ID:-unknown}" >> "$SUMMARY"
+  printf 'PRETTY_NAME=%s\nID=%s\nVERSION_ID=%s\n' "${PRETTY_NAME:-unknown}" "${ID:-unknown}" "${VERSION_ID:-unknown}" >> "$SUMMARY"
 else
   printf '/etc/os-release unavailable\n' >> "$SUMMARY"
 fi
