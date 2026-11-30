@@ -43,7 +43,7 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 
 ### W5 — Security
 - [x] Windows security baseline read-only inventory.
-- [ ] Linux SSH, firewall and patch-state checks.
+- [x] Linux SSH daemon configuration, firewall status and sensitive config-file permission inventory (smoke test pending run #15).
 - [ ] Secret scanning and repository hygiene.
 - [ ] Hardening recommendations in non-mutating mode.
 
