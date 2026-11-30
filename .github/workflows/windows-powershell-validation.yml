@@ -1,4 +1,4 @@
-name: Windows PowerShell validation
+name: Cross-platform system administrator lab validation
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: sysadmin-lab-windows-validation
+  group: sysadmin-lab-cross-platform-validation
   cancel-in-progress: true
 jobs:
   windows-powershell-51:
@@ -44,7 +44,7 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile($source,[ref]$tokens,[ref]$parseErrors) | Out-Null
           if ($parseErrors.Count -gt 0) { $parseErrors | Format-List; throw 'AST parser errors found.' }
           $config = New-PesterConfiguration
-          $config.Run.Path = './tests/Get-WindowsBaseline.Tests.ps1'
+          $config.Run.Path = @('./tests/Get-WindowsBaseline.Tests.ps1','./tests/Test-NetworkConnectivity.Tests.ps1')
           $config.Run.Exit = $true
           $config.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $config
@@ -85,3 +85,32 @@ jobs:
           $config.Run.Exit = $true
           $config.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $config
+
+  ubuntu-linux:
+    needs: powershell-7
+    if: ${{ github.event.repository.private == false && inputs.confirm_public_repo_zero_cost == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Runtime information
+        shell: bash
+        run: |
+          uname -a
+          bash --version | head -n 1
+          command -v pwsh
+          pwsh -NoProfile -Command '$PSVersionTable | Format-List'
+      - name: Linux baseline syntax and report smoke test
+        shell: bash
+        run: bash ./tests/linux/test-get-linux-baseline.sh
+      - name: Cross-platform PowerShell network diagnostics smoke test
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP 'SysAdminLabNetworkSmoke'
+          ./src/Test-NetworkConnectivity.ps1 -Target localhost -Port 1 -TimeoutMilliseconds 500 -OutputPath $output
+          $report = Get-Content -LiteralPath (Join-Path $output 'NetworkConnectivity.json') -Raw | ConvertFrom-Json
+          if (-not $report.Metadata.ReadOnly) { throw 'Read-only marker missing.' }
+          if (@($report.Results | Where-Object { $_.Check -eq 'DNS' -and $_.Success }).Count -ne 1) { throw 'Localhost DNS resolution failed.' }
