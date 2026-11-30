@@ -71,8 +71,9 @@ Describe 'Get-WindowsBaseline.ps1' {
 
         if (@($report.CollectionErrors).Count -gt 0) {
             Write-Host 'Optional collection section errors (section names only):'
-            @($report.CollectionErrors | ForEach-Object { $_.Section } | Sort-Object -Unique) |
-                ForEach-Object { Write-Host (" - " + $_) }
+            foreach ($item in @($report.CollectionErrors)) {
+                Write-Host (" - {0}: {1}" -f $item.Section, $item.Message)
+            }
         }
 
         foreach ($section in @('RecentSystemEvents', 'RecentApplicationEvents')) {
