@@ -2,24 +2,40 @@
 
 Date: 2026-11-30.
 
-## Runtime evidence — full Skill 01 source v1.0.2
-Successful workflow run #9:
-https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46433580764
+## Full cross-platform CI — successful run #14
+Workflow: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46452746480
 
-| Job | Runtime | Pester | Result | Collection errors |
-|---|---|---|---|---|
-| windows-powershell-51 | Windows PowerShell 5.1.20348.5773 (Desktop) | 5.9.0 | 3 passed, 0 failed, 0 skipped | 0 |
-| powershell-7 | PowerShell 7.6.10 (Core) | 5.9.0 | 3 passed, 0 failed, 0 skipped | 0 |
+| Job | Runtime | Test framework | Result |
+|---|---|---|---|
+| windows-powershell-51 | Windows PowerShell 5.1.20348.5773 (Desktop) | Pester 5.9.0 | 12 passed, 0 failed, 0 skipped |
+| powershell-7 | PowerShell 7.6.10 (Core) on Windows Server 2022 runner | Pester 5.9.0 | 12 passed, 0 failed, 0 skipped |
+| ubuntu-linux | Ubuntu 26.04.1 LTS, Bash 5.3.9, PowerShell 7.6.10 | Bash smoke + PowerShell smoke | PASS |
 
-Both jobs completed successfully. The smoke test launched the full baseline script in a child process, generated a JSON report and summary, verified the report structure, and required exit code 0. No optional collection section errors were recorded.
+Windows suites cover:
+1. Get-WindowsBaseline.ps1 — AST, read-only policy scan, child-process JSON report smoke test.
+2. Test-NetworkConnectivity.ps1 — AST, prohibited mutation command scan, localhost DNS/TCP report smoke test.
+3. Get-WindowsSecurityBaseline.ps1 — AST, prohibited security mutation scan, report generation and read-only marker.
+4. Get-DirectoryServicesBaseline.ps1 — AST, prohibited AD/DNS/DHCP mutation scan, report generation with role switches omitted.
 
-## Defect found and corrected
-Run #8 exposed a real compatibility issue in NetworkConfiguration: an IPv4DefaultGateway object did not expose a NextHop property, causing the section to fail. The script was updated to check optional object properties before reading them and to safely handle missing gateway/DNS fields. The Pester smoke test now fails if NetworkConfiguration reports a collection error. Run #9 passed with zero collection errors in both runtimes.
+Windows reports: baseline collection errors 0; security baseline collection errors 0; directory baseline collection errors 0 when AD DS/DNS/DHCP switches are omitted. The last condition is intentional: no live domain/server role was queried on the hosted runner.
 
-## Initial workflow correction
-Run #4 did not start tests because GitHub rejected the matrix context in a step shell property. The workflow was corrected to two explicit sequential jobs with literal shell values.
+Ubuntu checks:
+- Bash syntax validation of src/linux/get-linux-baseline.sh.
+- Linux baseline report smoke test creates Summary.txt and CollectionErrors.txt.
+- PowerShell network diagnostics on localhost create a valid JSON report and resolve localhost successfully.
+- Runner reported Ubuntu 26.04.1 LTS, Bash 5.3.9, PowerShell 7.6.10.
 
-## Current scope
-The repository now contains the complete Skill 01 baseline collector v1.0.2 and expanded Pester suite. Run #9 validates this full source on both Windows runtimes. This is a Windows Server 2022 hosted runner test; integration behavior on Windows Server 2016/2019/2022/2025 role hosts is still NOT VERIFIED.
+## Earlier failures and fixes
+- Run #10: Windows jobs passed; Linux smoke test failed because test path expansion was escaped and the collector was not invoked through Bash. Fixed Bash parameter expansion and explicit bash invocation.
+- Run #12: Windows PowerShell 5.1 and PowerShell 7 passed; Linux smoke test failed with exit code 126 because the collector file is not executable in Git checkout. Fixed the test to invoke it through Bash.
+- Run #13: all three jobs passed for Windows/network and Linux baseline/network smoke tests.
+- Run #14: expanded four Pester suites; all Windows and Ubuntu jobs passed.
 
-No runtime reports were uploaded. No infrastructure configuration or secrets were published. No Azure resource or paid service was created.
+## Scope limitations
+- CI uses ephemeral standard GitHub-hosted runners and is not a permanent VM.
+- Linux compatibility currently has only Ubuntu 26.04.1 runner evidence. Rocky Linux and Debian are NOT VERIFIED.
+- Directory-services script was tested for syntax, prohibited mutation commands and no-role report generation. Live AD DS, DNS Server, DHCP Server and replication queries are NOT VERIFIED.
+- Windows security collector ran on the hosted Windows Server 2022 runner with zero collection errors, but this is not a substitute for testing on the user's actual endpoints or role servers.
+- No production connectivity, domain credentials or infrastructure reports were used or uploaded.
+
+No artifacts, secrets, or real infrastructure configuration were uploaded. No Azure resource or paid service was created.
