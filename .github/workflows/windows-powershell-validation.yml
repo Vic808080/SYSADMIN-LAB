@@ -109,6 +109,13 @@ jobs:
       - name: Linux security baseline syntax and report smoke test
         shell: bash
         run: bash ./tests/linux/test-get-linux-security-baseline.sh
+      - name: Rocky Linux 9 and Debian 13 container smoke tests
+        shell: bash
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace rockylinux:9 bash ./tests/linux/test-get-linux-baseline.sh
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace rockylinux:9 bash ./tests/linux/test-get-linux-security-baseline.sh
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace debian:13 bash ./tests/linux/test-get-linux-baseline.sh
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace debian:13 bash ./tests/linux/test-get-linux-security-baseline.sh
       - name: Cross-platform PowerShell network diagnostics smoke test
         shell: pwsh
         run: |
