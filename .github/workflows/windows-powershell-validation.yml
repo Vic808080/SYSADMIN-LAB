@@ -112,9 +112,9 @@ jobs:
       - name: Rocky Linux 9 and Debian 13 container smoke tests
         shell: bash
         run: |
-          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace rockylinux:9 bash ./tests/linux/test-get-linux-baseline.sh
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace rockylinux:9@sha256:03303863808e9cd79f0c58c833db3e5f9cde9f2abe16804a267b05dc54af86e4 bash ./tests/linux/test-get-linux-baseline.sh
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace rockylinux:9 bash ./tests/linux/test-get-linux-security-baseline.sh
-          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace debian:13 bash ./tests/linux/test-get-linux-baseline.sh
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 bash ./tests/linux/test-get-linux-baseline.sh
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace debian:13 bash ./tests/linux/test-get-linux-security-baseline.sh
       - name: Cross-platform PowerShell network diagnostics smoke test
         shell: pwsh
