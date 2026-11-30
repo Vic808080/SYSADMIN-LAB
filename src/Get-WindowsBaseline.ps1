@@ -25,8 +25,8 @@
     pwsh.exe -NoProfile -File .\Get-WindowsBaseline.ps1 -LookbackHours 72 -MaxEventsPerLog 500
 
 .NOTES
-    Version: 1.0.1
-    Status: Draft - delimiter/static review only; Windows parser and runtime tests not executed.
+    Version: 1.0.2
+    Status: Runtime-tested on GitHub windows-2022 with Windows PowerShell 5.1 and PowerShell 7; optional platform-specific sections may report collection errors.
     Run elevated for fuller event/service/role visibility. Do not change execution policy
     globally just to run this script; follow the organization's script-control policy.
 #>
@@ -232,13 +232,42 @@ try {
         if (Get-Command -Name Get-NetIPConfiguration -ErrorAction SilentlyContinue) {
             Get-NetIPConfiguration |
                 ForEach-Object {
+                    $configuration = $_
+                    $ipv4Addresses = @()
+                    $ipv6Addresses = @()
+                    $ipv4Gateways = @()
+                    $dnsServers = @()
+
+                    if ($null -ne $configuration.IPv4Address) {
+                        $ipv4Addresses = @($configuration.IPv4Address | ForEach-Object { $_.IPAddress })
+                    }
+                    if ($null -ne $configuration.IPv6Address) {
+                        $ipv6Addresses = @($configuration.IPv6Address | ForEach-Object { $_.IPAddress })
+                    }
+                    if ($null -ne $configuration.IPv4DefaultGateway) {
+                        $ipv4Gateways = @(
+                            $configuration.IPv4DefaultGateway | ForEach-Object {
+                                $nextHop = $_.PSObject.Properties['NextHop']
+                                if ($null -ne $nextHop) { [string]$nextHop.Value }
+                            }
+                        )
+                    }
+                    if ($null -ne $configuration.DNSServer) {
+                        foreach ($dnsServer in @($configuration.DNSServer)) {
+                            $serverAddresses = $dnsServer.PSObject.Properties['ServerAddresses']
+                            if ($null -ne $serverAddresses) {
+                                $dnsServers += @($serverAddresses.Value)
+                            }
+                        }
+                    }
+
                     [pscustomobject]@{
-                        InterfaceAlias = $_.InterfaceAlias
-                        InterfaceIndex = $_.InterfaceIndex
-                        IPv4Address    = (@($_.IPv4Address | ForEach-Object { $_.IPAddress }) -join ';')
-                        IPv6Address    = (@($_.IPv6Address | ForEach-Object { $_.IPAddress }) -join ';')
-                        IPv4Gateway    = (@($_.IPv4DefaultGateway | ForEach-Object { $_.NextHop }) -join ';')
-                        DNSServers     = (@($_.DNSServer.ServerAddresses) -join ';')
+                        InterfaceAlias = $configuration.InterfaceAlias
+                        InterfaceIndex = $configuration.InterfaceIndex
+                        IPv4Address    = ($ipv4Addresses -join ';')
+                        IPv6Address    = ($ipv6Addresses -join ';')
+                        IPv4Gateway    = ($ipv4Gateways -join ';')
+                        DNSServers     = ($dnsServers -join ';')
                     }
                 }
         }
