@@ -8,6 +8,7 @@ Zero-cost CI laboratory for the SYSTEM ADMINISTRATOR ASSISTANT.
 - src/Get-DirectoryServicesBaseline.ps1 — opt-in, read-only AD DS, DNS Server and DHCP Server inventory.
 - src/Test-NetworkConnectivity.ps1 — cross-platform DNS and TCP checks.
 - src/linux/get-linux-baseline.sh — read-only Linux system inventory.
+- src/linux/get-linux-security-baseline.sh — SSH, firewall and sensitive configuration permission inventory.
 - tests/ — Pester and Bash validation suites.
 - .github/workflows/windows-powershell-validation.yml — manual Windows and Ubuntu CI.
 
