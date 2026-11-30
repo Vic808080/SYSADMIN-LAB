@@ -26,7 +26,8 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 - [x] Read-only Linux baseline collector.
 - [x] Bash syntax and report smoke test on Ubuntu 26.04.1 LTS.
 - [x] Cross-platform PowerShell network script runs on Ubuntu PowerShell 7.6.10.
-- [ ] Rocky Linux and Debian compatibility runs.
+- [x] Rocky Linux 9 and Debian 13 container smoke tests using immutable image digests (run #18 PASS).
+- [ ] Full Rocky/Debian VM integration and distro-specific role behavior.
 - [ ] systemd, storage, network and firewall deeper checks.
 
 ### W3 — Networking
@@ -54,7 +55,7 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 - [ ] IIS, SQL Server, Exchange and Veeam read-only prerequisite modules.
 
 ## Latest evidence
-Run #15: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46454033888
+Run #18: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46456570948
 - Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 12/12 PASS.
 - PowerShell 7.6.10 + Pester 5.9.0: 12/12 PASS.
 - Ubuntu 26.04.1 LTS: Bash baseline, Linux security baseline and PowerShell network smoke tests PASS.
