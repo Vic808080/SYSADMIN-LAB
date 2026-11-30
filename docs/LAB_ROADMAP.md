@@ -43,7 +43,7 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 
 ### W5 — Security
 - [x] Windows security baseline read-only inventory.
-- [x] Linux SSH daemon configuration, firewall status and sensitive config-file permission inventory (smoke test pending run #15).
+- [x] Linux SSH daemon configuration, firewall status and sensitive config-file permission inventory (run #15 PASS).
 - [ ] Secret scanning and repository hygiene.
 - [ ] Hardening recommendations in non-mutating mode.
 
@@ -54,10 +54,10 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 - [ ] IIS, SQL Server, Exchange and Veeam read-only prerequisite modules.
 
 ## Latest evidence
-Run #14: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46452746480
+Run #15: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46454033888
 - Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 12/12 PASS.
 - PowerShell 7.6.10 + Pester 5.9.0: 12/12 PASS.
-- Ubuntu 26.04.1 LTS: Bash baseline and PowerShell network smoke tests PASS.
+- Ubuntu 26.04.1 LTS: Bash baseline, Linux security baseline and PowerShell network smoke tests PASS.
 
 ## Acceptance gates
 1. Static parsing and prohibited-command scan pass.
