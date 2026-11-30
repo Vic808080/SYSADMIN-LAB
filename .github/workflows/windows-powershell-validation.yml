@@ -81,7 +81,7 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile($source,[ref]$tokens,[ref]$parseErrors) | Out-Null
           if ($parseErrors.Count -gt 0) { $parseErrors | Format-List; throw 'AST parser errors found.' }
           $config = New-PesterConfiguration
-          $config.Run.Path = './tests/Get-WindowsBaseline.Tests.ps1'
+          $config.Run.Path = @('./tests/Get-WindowsBaseline.Tests.ps1','./tests/Test-NetworkConnectivity.Tests.ps1')
           $config.Run.Exit = $true
           $config.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $config
