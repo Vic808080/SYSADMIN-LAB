@@ -5,7 +5,7 @@ SCRIPT="$ROOT/src/linux/get-linux-baseline.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 bash -n "$SCRIPT"
-"$SCRIPT" "$TMP/report" >/dev/null
+bash "$SCRIPT" "$TMP/report" >/dev/null
 test -s "$TMP/report/Summary.txt"
 test -f "$TMP/report/CollectionErrors.txt"
 grep -q "SYSADMIN-LAB Linux baseline" "$TMP/report/Summary.txt"
