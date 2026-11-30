@@ -60,7 +60,7 @@ Describe 'Get-WindowsBaseline.ps1' {
         $arguments = '-NoProfile -NonInteractive -File "{0}" -LookbackHours 1 -MaxEventsPerLog 10 -OutputPath "{1}"' -f $script:BaselineScript, $output
         $process = Start-Process -FilePath $runtimePath -ArgumentList $arguments -Wait -PassThru -NoNewWindow
 
-        $process.ExitCode | Should -BeIn @(0, 2)
+        $process.ExitCode | Should -Be 0
         (Test-Path -LiteralPath (Join-Path $output 'WindowsBaseline.json')) | Should -BeTrue
         (Test-Path -LiteralPath (Join-Path $output 'Summary.txt')) | Should -BeTrue
 
@@ -68,6 +68,7 @@ Describe 'Get-WindowsBaseline.ps1' {
         $report.Metadata.ComputerName | Should -Not -BeNullOrEmpty
         $report.Metadata.PowerShellVersion | Should -Not -BeNullOrEmpty
         $report.PSObject.Properties.Name | Should -Contain 'CollectionErrors'
+        @($report.CollectionErrors | Where-Object { $_.Section -eq 'NetworkConfiguration' }) | Should -BeNullOrEmpty
 
         if (@($report.CollectionErrors).Count -gt 0) {
             Write-Host 'Optional collection section errors (section names only):'
