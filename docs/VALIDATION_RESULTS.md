@@ -57,3 +57,23 @@ Results:
 - All three jobs SUCCESS.
 
 The Linux security report may contain security posture and file-permission details. It remains in the ephemeral runner and is not uploaded as an artifact.
+
+
+## Immutable Linux container matrix — successful run #18
+Workflow: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46456570948
+
+The Ubuntu job now runs both Linux baseline and Linux security smoke tests inside pinned public container images:
+- Rocky Linux 9: sha256:03303863808e9cd79f0c58c833db3e5f9cde9f2abe16804a267b05dc54af86e4
+- Debian 13: sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+
+Run #18 verified both immutable image pulls and all four container smoke tests:
+- Rocky Linux 9: baseline PASS; security baseline PASS.
+- Debian 13: baseline PASS; security baseline PASS.
+
+Full workflow results:
+- Windows PowerShell 5.1.20348.5773 / Pester 5.9.0: 12 passed, 0 failed, 0 skipped.
+- PowerShell 7.6.10 / Pester 5.9.0: 12 passed, 0 failed, 0 skipped.
+- Ubuntu 26.04.1 LTS: native Linux baseline PASS, Linux security baseline PASS, network diagnostics PASS, Rocky Linux 9 and Debian 13 container smoke tests PASS.
+- All three jobs SUCCESS.
+
+Scope: container smoke tests validate syntax and report generation in those images. They do not validate full systemd, kernel, firewall, package-management or role behavior on dedicated Rocky/Debian VMs.
