@@ -2,29 +2,24 @@
 
 Date: 2026-11-30.
 
-## Static preparation
-- Repository visibility checked as public.
-- Workflow trigger is manual-only.
-- Runner is standard windows-2022.
-- Checkout action pinned to a full commit SHA.
-- Permissions: contents: read.
-- No secrets or production configuration are required by the workflow.
-- Source is designed as read-only inventory; reports stay on the ephemeral runner and are not uploaded.
+## Runtime evidence — full Skill 01 source v1.0.2
+Successful workflow run #9:
+https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46433580764
 
-## Runtime evidence — successful run #5
-Workflow: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46429470189
+| Job | Runtime | Pester | Result | Collection errors |
+|---|---|---|---|---|
+| windows-powershell-51 | Windows PowerShell 5.1.20348.5773 (Desktop) | 5.9.0 | 3 passed, 0 failed, 0 skipped | 0 |
+| powershell-7 | PowerShell 7.6.10 (Core) | 5.9.0 | 3 passed, 0 failed, 0 skipped | 0 |
 
-| Job | Runtime | Pester | Result |
-|---|---|---|---|
-| windows-powershell-51 | Windows PowerShell 5.1.20348.5773 (Desktop) | 5.9.0 | 3 passed, 0 failed, 0 skipped |
-| powershell-7 | PowerShell 7.6.10 (Core) | 5.9.0 | 3 passed, 0 failed, 0 skipped |
+Both jobs completed successfully. The smoke test launched the full baseline script in a child process, generated a JSON report and summary, verified the report structure, and required exit code 0. No optional collection section errors were recorded.
 
-Tests: PowerShell AST parse; static scan for known configuration-changing commands; bounded parameter presence. Both jobs completed successfully.
+## Defect found and corrected
+Run #8 exposed a real compatibility issue in NetworkConfiguration: an IPv4DefaultGateway object did not expose a NextHop property, causing the section to fail. The script was updated to check optional object properties before reading them and to safely handle missing gateway/DNS fields. The Pester smoke test now fails if NetworkConfiguration reports a collection error. Run #9 passed with zero collection errors in both runtimes.
 
-## Initial failure and correction
-Run #4 did not start tests because GitHub rejected the matrix context in a step shell property. The workflow was corrected to two explicit sequential jobs with literal shell values. Run #5 passed.
+## Initial workflow correction
+Run #4 did not start tests because GitHub rejected the matrix context in a step shell property. The workflow was corrected to two explicit sequential jobs with literal shell values.
 
-## Scope limitation
-This run validates only the bootstrap source currently committed in this repository. It does NOT validate the complete Get-WindowsBaseline.ps1 and expanded Pester test suite from portable package SYSADMIN_LAB_ZERO_COST_v1.0.1.zip. Synchronizing that complete source and rerunning CI is still required.
+## Current scope
+The repository now contains the complete Skill 01 baseline collector v1.0.2 and expanded Pester suite. Run #9 validates this full source on both Windows runtimes. This is a Windows Server 2022 hosted runner test; integration behavior on Windows Server 2016/2019/2022/2025 role hosts is still NOT VERIFIED.
 
 No runtime reports were uploaded. No infrastructure configuration or secrets were published. No Azure resource or paid service was created.
