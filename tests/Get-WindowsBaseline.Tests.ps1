@@ -69,6 +69,12 @@ Describe 'Get-WindowsBaseline.ps1' {
         $report.Metadata.PowerShellVersion | Should -Not -BeNullOrEmpty
         $report.PSObject.Properties.Name | Should -Contain 'CollectionErrors'
 
+        if (@($report.CollectionErrors).Count -gt 0) {
+            Write-Host 'Optional collection section errors (section names only):'
+            @($report.CollectionErrors | ForEach-Object { $_.Section } | Sort-Object -Unique) |
+                ForEach-Object { Write-Host (" - " + $_) }
+        }
+
         foreach ($section in @('RecentSystemEvents', 'RecentApplicationEvents')) {
             foreach ($event in @($report.$section)) {
                 $event.PSObject.Properties.Name | Should -Not -Contain 'Message'
