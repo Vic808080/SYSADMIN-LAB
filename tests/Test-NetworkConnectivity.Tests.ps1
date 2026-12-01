@@ -24,7 +24,7 @@ Describe 'Test-NetworkConnectivity.ps1' {
         @($report.Results | Where-Object {$_.Check -eq 'TCP' -and $_.ErrorCode -eq 'DnsResolutionFailed'}).Count | Should -Be 1
     }
     It 'classifies a locally refused TCP connection' {
-        $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback,0)
+        $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,0)
         $listener.Start()
         $port = ([System.Net.IPEndPoint]$listener.LocalEndpoint).Port
         $listener.Stop()
