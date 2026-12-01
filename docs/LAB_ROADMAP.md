@@ -19,7 +19,7 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 - [x] PowerShell 7 CI.
 - [x] Windows security baseline: firewall, Defender, BitLocker, UAC, local Administrators inventory.
 - [x] Read-only AD DS / DNS / DHCP baseline with explicit opt-in switches.
-- [x] Pester suites on both Windows runtimes: PASS 16/16 each (run #20).
+- [x] Pester suites on both Windows runtimes: PASS 17/17 each (run #21).
 - [ ] Live Windows Server role integration: AD DS, DNS, DHCP, IIS, SQL/Exchange/Veeam prerequisites and module checks.
 
 ### W2 — Linux
@@ -33,12 +33,12 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 ### W3 — Networking
 - [x] Cross-platform PowerShell DNS/TCP diagnostics.
 - [x] Localhost report smoke test on Windows PowerShell 5.1, Windows PowerShell 7 and Ubuntu PowerShell 7.
-- [x] Controlled DNS failure, closed local TCP endpoint, local listener success and stable timeout/refusal classification (run #20 PASS).
+- [x] Controlled DNS failure, closed local TCP endpoint, local listener success, deterministic timeout branch and stable timeout/refusal classification (run #21 PASS).
 - [ ] Routing/interface diagnostics and subnet calculations.
 
 ### W4 — Automation / CI
 - [x] Manual-only Windows and Ubuntu hosted CI.
-- [x] Four Pester suites on Windows runtime matrix: 16/16 on Windows PowerShell 5.1 and PowerShell 7 (run #20).
+- [x] Four Pester suites on Windows runtime matrix: 17/17 on Windows PowerShell 5.1 and PowerShell 7 (run #21).
 - [ ] Reusable test templates and release packaging.
 - [ ] Code quality and static security checks.
 
@@ -55,10 +55,10 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 - [ ] IIS, SQL Server, Exchange and Veeam read-only prerequisite modules.
 
 ## Latest evidence
-Run #20: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46593905081
-- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 16/16 PASS.
+Run #21: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46594458774
+- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 17/17 PASS.
 - PowerShell 7.6.10 + Pester 5.9.0: 16/16 PASS.
-- Ubuntu 26.04.1 LTS: Linux baseline/security, DNS failure, TCP closed/listener and PowerShell network smoke tests PASS; Rocky Linux 9 and Debian 13 container checks PASS.
+- Ubuntu 26.04.1 LTS: Linux baseline/security, DNS failure, TCP closed/listener, deterministic timeout branch and PowerShell network smoke tests PASS; Rocky Linux 9 and Debian 13 container checks PASS.
 
 ## Acceptance gates
 1. Static parsing and prohibited-command scan pass.
