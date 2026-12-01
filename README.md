@@ -14,13 +14,13 @@ Zero-cost CI laboratory for the SYSTEM ADMINISTRATOR ASSISTANT.
 - .github/workflows/windows-powershell-validation.yml — manual Windows and Ubuntu CI.
 
 ## Latest verified result
-Run #20: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46593905081
+Run #21: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46594458774
 
-- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 16/16 PASS.
+- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 17/17 PASS.
 - PowerShell 7.6.10 + Pester 5.9.0: 12/12 PASS.
 - Ubuntu 26.04.1 LTS + Bash 5.3.9: Linux baseline and security smoke tests PASS.
 - Rocky Linux 9 and Debian 13 pinned container smoke tests: PASS.
-- Ubuntu PowerShell 7.6.10: DNS failure, closed TCP endpoint, local listener and JSON report tests PASS.
+- Ubuntu PowerShell 7.6.10: DNS failure, closed TCP endpoint, local listener, deterministic timeout branch and JSON report tests PASS.
 
 See docs/VALIDATION_RESULTS.md and docs/LAB_ROADMAP.md.
 
