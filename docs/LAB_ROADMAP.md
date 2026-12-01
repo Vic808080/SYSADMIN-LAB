@@ -57,7 +57,7 @@ Repository: https://github.com/Vic808080/SYSADMIN-LAB
 ## Latest evidence
 Run #21: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46594458774
 - Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 17/17 PASS.
-- PowerShell 7.6.10 + Pester 5.9.0: 16/16 PASS.
+- PowerShell 7.6.10 + Pester 5.9.0: 17/17 PASS.
 - Ubuntu 26.04.1 LTS: Linux baseline/security, DNS failure, TCP closed/listener, deterministic timeout branch and PowerShell network smoke tests PASS; Rocky Linux 9 and Debian 13 container checks PASS.
 
 ## Acceptance gates
@@ -66,3 +66,16 @@ Run #21: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46594458774
 3. Smoke tests produce valid reports with no unexpected errors.
 4. Integration tests run only in isolated disposable labs.
 5. Portable package and SHA-256 manifest match committed source.
+
+
+### W7 — AI-assisted cybersecurity / OpenAI Daybreak
+- [ ] Study Daybreak architecture, Blue/Red capability boundaries and Trusted Access for Cyber.
+- [ ] Study Codex Security plugin: standard/deep scans, code-change review, findings triage, remediation and reports.
+- [ ] Study Codex Security CLI: prerequisites, authentication, dry-run, JSON/SARIF, coverage and output handling.
+- [ ] Study governed CI integration, least privilege, secret isolation and cost controls.
+- [ ] Evaluate a defensive pilot on non-sensitive SYSADMIN-LAB code only after access and zero-cost/approved pricing are confirmed.
+- [ ] Produce go/no-go recommendation; no automatic patch merge or production deployment.
+- [ ] Red-team capability remains theory-only until written scope, authorization and safeguards are approved.
+
+Study plan: docs/DAYBREAK_CODEX_SECURITY_STUDY_PLAN.md
+Official sources reviewed 2026-12-01. Product access and pricing are NOT VERIFIED for this account. No scan, installation or activation performed.
