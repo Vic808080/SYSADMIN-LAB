@@ -6,20 +6,21 @@ Zero-cost CI laboratory for the SYSTEM ADMINISTRATOR ASSISTANT.
 - src/Get-WindowsBaseline.ps1 — read-only Windows baseline v1.0.2.
 - src/Get-WindowsSecurityBaseline.ps1 — firewall, Defender, BitLocker, UAC and local Administrators inventory.
 - src/Get-DirectoryServicesBaseline.ps1 — opt-in, read-only AD DS, DNS Server and DHCP Server inventory.
-- src/Test-NetworkConnectivity.ps1 — cross-platform DNS and TCP checks.
+- src/Test-NetworkConnectivity.ps1 — cross-platform DNS/TCP checks with stable error classification and versioned JSON reports.
+- tests/Test-NetworkConnectivity.Tests.ps1 and tests/linux/test-network-negative.ps1 — DNS failure, closed TCP endpoint, local listener and timeout/refusal classification tests.
 - src/linux/get-linux-baseline.sh — read-only Linux system inventory.
 - src/linux/get-linux-security-baseline.sh — SSH, firewall and sensitive configuration permission inventory.
 - tests/ — Pester and Bash validation suites.
 - .github/workflows/windows-powershell-validation.yml — manual Windows and Ubuntu CI.
 
 ## Latest verified result
-Run #18: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46456570948
+Run #20: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46593905081
 
-- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 12/12 PASS.
+- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 16/16 PASS.
 - PowerShell 7.6.10 + Pester 5.9.0: 12/12 PASS.
 - Ubuntu 26.04.1 LTS + Bash 5.3.9: Linux baseline and security smoke tests PASS.
 - Rocky Linux 9 and Debian 13 pinned container smoke tests: PASS.
-- Ubuntu PowerShell 7.6.10: localhost DNS/TCP report smoke PASS.
+- Ubuntu PowerShell 7.6.10: DNS failure, closed TCP endpoint, local listener and JSON report tests PASS.
 
 See docs/VALIDATION_RESULTS.md and docs/LAB_ROADMAP.md.
 
