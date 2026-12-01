@@ -47,6 +47,13 @@ Describe 'Test-NetworkConnectivity.ps1' {
         }
         finally { $listener.Stop() }
     }
+    It 'executes and reports the TCP wait timeout branch' {
+        $waiter = { param($WaitHandle,$TimeoutMs) return $false }
+        $result = Test-TcpEndpoint -ComputerName '127.0.0.1' -PortNumber 65000 -TimeoutMs 250 -WaitOperation $waiter
+        $result.Success | Should -BeFalse
+        $result.ErrorCode | Should -Be 'Timeout'
+        $result.Error | Should -Match 'timed out'
+    }
     It 'maps connection refused and timeout socket errors to stable codes' {
         $refused = [System.Net.Sockets.SocketException]::new([int][System.Net.Sockets.SocketError]::ConnectionRefused)
         $timeout = [System.Net.Sockets.SocketException]::new([int][System.Net.Sockets.SocketError]::TimedOut)
