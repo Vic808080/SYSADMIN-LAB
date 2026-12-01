@@ -33,24 +33,24 @@ Codex Security is presented as the workflow/context layer: repository context, t
 ## 3. Study modules
 
 ### M1 — Product and capability boundaries
-- [ ] Daybreak purpose, architecture, Blue vs Red.
+- [x] Daybreak purpose, architecture, Blue vs Red — reviewed from official pages.
 - [ ] Trusted Access for Cyber: eligibility, authorization, safeguards and scope controls.
-- [ ] Distinguish public documentation, product availability, account entitlement and actual access.
+- [x] Distinguish public documentation, product availability, account entitlement and actual access — no account entitlement inferred or verified.
 - [ ] Identify what is unavailable without an approved account or program access.
 
 ### M2 — Codex Security plugin
 - [ ] Quickstart and standard repository scan.
-- [ ] Deep scan: scope, workers, subagents, duration and resource trade-offs.
+- [x] Deep scan: scope, workers, subagents, duration and resource trade-offs — official documentation reviewed.
 - [ ] Security workbench, findings triage and vulnerability reports.
 - [ ] Review code changes/diffs separately from repository-wide scans.
 - [ ] Fix findings and propose hardening.
 - [ ] Export/track findings and interpret coverage.
 
 ### M3 — Codex Security CLI
-- [ ] Prerequisites and supported authentication modes.
-- [ ] Safe dry-run and private output directory.
+- [x] Prerequisites and supported authentication modes — official CLI quickstart reviewed.
+- [x] Safe dry-run behavior and private output directory — official CLI quickstart reviewed; dry-run NOT EXECUTED.
 - [ ] Standard, path, diff, working-tree and deep scan modes.
-- [ ] JSON/SARIF, findings, coverage and scan manifest.
+- [x] JSON/SARIF, findings, coverage and scan manifest — official CLI quickstart reviewed.
 - [ ] Knowledge-base context, scan prompts and cost limits.
 - [ ] Pre-commit and CI integration options.
 - [ ] Failure handling, reproducibility, artifact retention and supply-chain review.
@@ -64,7 +64,7 @@ Documented CLI prerequisites from the official quickstart:
 - Depending on account and repository, full repository scans may require Trusted Access for Cyber.
 
 ### M4 — Threat modeling and vulnerability validation
-- [ ] Build an editable threat model from repository context.
+- [x] Threat-model fields and repository guidance reviewed; actual SYSADMIN-LAB threat model NOT CREATED.
 - [ ] Map assets, entry points, trust boundaries, sensitive data paths and abuse cases.
 - [ ] Reproduce candidate findings only in isolated, authorized environments.
 - [ ] Distinguish confirmed/reachable issues from hypotheses and proof gaps.
@@ -80,7 +80,7 @@ Documented CLI prerequisites from the official quickstart:
 ### M6 — Governed CI integration evaluation
 - [ ] Evaluate advisory-only mode first.
 - [ ] Review false positives, coverage, runtime and cost before setting failure thresholds.
-- [ ] Define least-privilege permissions, secret isolation and fork/PR trust boundaries.
+- [x] Official CI example reviewed for least-privilege permissions, secret isolation and fork/PR trust boundaries.
 - [ ] Store API credentials only in the CI secret store if separately approved; never commit or print them.
 - [ ] Keep scan outputs private: reports may contain source excerpts and vulnerability details.
 - [ ] Evaluate SARIF upload only after repository privacy and GitHub Security configuration are understood.
@@ -141,7 +141,7 @@ Source review date: 2026-12-01. Product availability, access requirements, suppo
 
 ## 8. Current state
 
-Source pages have been reviewed and the study plan is recorded. No Daybreak model, Codex Security plugin or CLI has been installed or activated. No repository scan has been run. This is a study plan, not evidence of access or implementation.
+Official Daybreak overview, cybersecurity solutions, code-diff use case, deep-scan, threat-model, CLI quickstart and CI documentation reviewed on 2026-12-01. No Daybreak model, Codex Security plugin or CLI has been installed or activated. No account entitlement verified, no credentials configured, no dry-run or repository scan executed. This is a source review and study plan, not evidence of product access or implementation.
 
 
 ## 9. Additional source-verified operational details (2026-12-01)
