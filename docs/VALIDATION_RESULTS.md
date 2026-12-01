@@ -77,3 +77,37 @@ Full workflow results:
 - All three jobs SUCCESS.
 
 Scope: container smoke tests validate syntax and report generation in those images. They do not validate full systemd, kernel, firewall, package-management or role behavior on dedicated Rocky/Debian VMs.
+
+
+## Network diagnostics negative/positive coverage — successful run #20
+Date: 2026-12-01
+Workflow: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46593905081
+
+Changes in this block:
+- DNS resolution is performed once per target. If resolution fails, dependent TCP checks are recorded as skipped with ErrorCode=DnsResolutionFailed.
+- TCP checks use resolved IP addresses, avoiding a second implicit DNS lookup during connection attempts.
+- Added stable ErrorCode values: ConnectionRefused, Timeout, DnsResolutionFailed, NetworkUnreachable, HostUnreachable, ConnectionFailed.
+- Added SchemaVersion 1.1 and ISO-8601 CollectedAt timestamp.
+- Added Address and ErrorCode fields to result records.
+- Added a dot-source-safe test seam: functions can be loaded without running collection.
+- Script now returns normally rather than terminating a caller's PowerShell session with exit.
+
+Tests:
+- Reserved .invalid DNS failure: DNS failure classified; TCP marked skipped with DnsResolutionFailed.
+- Closed local TCP endpoint: returns a stable unsuccessful result. Windows hosted runner may silently filter loopback connection attempts, so ConnectionRefused or Timeout are both valid transport outcomes.
+- Local TCP listener: connection detected successfully.
+- Socket error mapping unit checks: ConnectionRefused and TimedOut map to stable codes.
+- JSON schema, ReadOnly marker, ISO timestamp, elapsed-time and error fields checked.
+
+Run #19 exposed the hosted Windows runner's closed-loopback-port behavior: the first version expected ConnectionRefused only, but the runner did not provide a refusal response within the timeout. The test was corrected to accept either explicit refusal or a timeout while independently verifying both socket error mappings. This is an environment-specific test adjustment, not a weakening of the requirement that the closed endpoint must not be reported as reachable.
+
+Run #20 results:
+- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 16 passed, 0 failed, 0 skipped.
+- PowerShell 7.6.10 + Pester 5.9.0: 16 passed, 0 failed, 0 skipped.
+- Ubuntu 26.04.1 LTS: network negative/positive fixtures PASS.
+- Ubuntu Linux baseline and security smoke tests PASS.
+- Rocky Linux 9 and Debian 13 pinned container baseline/security tests PASS.
+- Cross-platform network report smoke test PASS.
+- All three workflow jobs SUCCESS.
+
+Run #20 validates diagnostics and report generation on the stated hosted environments. It does not claim that every OS/firewall combination returns the same TCP failure subtype.
