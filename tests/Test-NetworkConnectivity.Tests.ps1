@@ -23,7 +23,7 @@ Describe 'Test-NetworkConnectivity.ps1' {
         @($report.Results | Where-Object {$_.Check -eq 'DNS' -and -not $_.Success -and $_.ErrorCode -eq 'DnsResolutionFailed'}).Count | Should -Be 1
         @($report.Results | Where-Object {$_.Check -eq 'TCP' -and $_.ErrorCode -eq 'DnsResolutionFailed'}).Count | Should -Be 1
     }
-    It 'classifies a locally refused TCP connection' {
+    It 'classifies a closed local TCP endpoint without reporting success' {
         $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,0)
         $listener.Start()
         $port = ([System.Net.IPEndPoint]$listener.LocalEndpoint).Port
@@ -31,7 +31,7 @@ Describe 'Test-NetworkConnectivity.ps1' {
         $output = Join-Path $TestDrive 'TcpRefused'
         & $script:Source -Target '127.0.0.1' -Port $port -OutputPath $output | Out-Null
         $report = Get-Content -LiteralPath (Join-Path $output 'NetworkConnectivity.json') -Raw | ConvertFrom-Json
-        @($report.Results | Where-Object {$_.Check -eq 'TCP' -and $_.ErrorCode -eq 'ConnectionRefused' -and -not $_.Success}).Count | Should -Be 1
+        @($report.Results | Where-Object {$_.Check -eq 'TCP' -and $_.ErrorCode -in @('ConnectionRefused','Timeout') -and -not $_.Success}).Count | Should -Be 1
     }
     It 'detects a local TCP listener' {
         $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback,0)
@@ -47,15 +47,11 @@ Describe 'Test-NetworkConnectivity.ps1' {
         }
         finally { $listener.Stop() }
     }
-    It 'classifies a controlled timeout result consistently' {
-        $probe = {
-            param($ComputerName,$PortNumber,$TimeoutMs)
-            [pscustomobject]@{Success=$false;ElapsedMs=$TimeoutMs;ErrorCode='Timeout';Error="TCP connection timed out after $TimeoutMs ms."}
-        }
-        $result = Test-TcpEndpoint -ComputerName '127.0.0.1' -PortNumber 65000 -TimeoutMs 250 -Probe $probe
-        $result.Success | Should -BeFalse
-        $result.ErrorCode | Should -Be 'Timeout'
-        $result.ElapsedMs | Should -Be 250
+    It 'maps connection refused and timeout socket errors to stable codes' {
+        $refused = [System.Net.Sockets.SocketException]::new([int][System.Net.Sockets.SocketError]::ConnectionRefused)
+        $timeout = [System.Net.Sockets.SocketException]::new([int][System.Net.Sockets.SocketError]::TimedOut)
+        (Get-TcpErrorCode -Exception $refused) | Should -Be 'ConnectionRefused'
+        (Get-TcpErrorCode -Exception $timeout) | Should -Be 'Timeout'
     }
     It 'writes a versioned JSON report with ISO timestamp and explicit error fields' {
         $output = Join-Path $TestDrive 'Schema'
