@@ -40,20 +40,8 @@ function Test-TcpEndpoint {
     param(
         [Parameter(Mandatory=$true)][string]$ComputerName,
         [Parameter(Mandatory=$true)][ValidateRange(1,65535)][int]$PortNumber,
-        [Parameter(Mandatory=$true)][ValidateRange(100,30000)][int]$TimeoutMs,
-        [scriptblock]$Probe
+        [Parameter(Mandatory=$true)][ValidateRange(100,30000)][int]$TimeoutMs
     )
-    if ($Probe) {
-        $probeResult = & $Probe $ComputerName $PortNumber $TimeoutMs
-        return [pscustomobject]@{
-            ComputerName=$ComputerName; Port=$PortNumber
-            Success=[bool]$probeResult.Success
-            ElapsedMs=[long]$probeResult.ElapsedMs
-            ErrorCode=$probeResult.ErrorCode
-            Error=$probeResult.Error
-        }
-    }
-
     $client = New-Object System.Net.Sockets.TcpClient
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
     $waitHandle = $null
