@@ -40,7 +40,8 @@ function Test-TcpEndpoint {
     param(
         [Parameter(Mandatory=$true)][string]$ComputerName,
         [Parameter(Mandatory=$true)][ValidateRange(1,65535)][int]$PortNumber,
-        [Parameter(Mandatory=$true)][ValidateRange(100,30000)][int]$TimeoutMs
+        [Parameter(Mandatory=$true)][ValidateRange(100,30000)][int]$TimeoutMs,
+        [scriptblock]$WaitOperation
     )
     $client = New-Object System.Net.Sockets.TcpClient
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
@@ -48,7 +49,8 @@ function Test-TcpEndpoint {
     try {
         $async = $client.BeginConnect($ComputerName, $PortNumber, $null, $null)
         $waitHandle = $async.AsyncWaitHandle
-        if (-not $waitHandle.WaitOne($TimeoutMs, $false)) {
+        $completed = if ($WaitOperation) { [bool](& $WaitOperation $waitHandle $TimeoutMs) } else { [bool]$waitHandle.WaitOne($TimeoutMs, $false) }
+        if (-not $completed) {
             return [pscustomobject]@{
                 ComputerName=$ComputerName; Port=$PortNumber; Success=$false
                 ElapsedMs=[long]$watch.ElapsedMilliseconds
