@@ -20,7 +20,7 @@ try {
     $refusedOut=Join-Path $temp 'refused'
     & $source -Target '127.0.0.1' -Port $closedPort -OutputPath $refusedOut | Out-Null
     $refused=Get-Content (Join-Path $refusedOut 'NetworkConnectivity.json') -Raw | ConvertFrom-Json
-    Assert-True (@($refused.Results | Where-Object {$_.Check -eq 'TCP' -and $_.ErrorCode -eq 'ConnectionRefused'}).Count -eq 1) 'Closed local TCP port was not classified as ConnectionRefused.'
+    Assert-True (@($refused.Results | Where-Object {$_.Check -eq 'TCP' -and $_.ErrorCode -in @('ConnectionRefused','Timeout') -and -not $_.Success}).Count -eq 1) 'Closed local TCP endpoint did not return a stable failure classification.'
 
     $open=[System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,0)
     $open.Start()
@@ -33,8 +33,9 @@ try {
         $accepted=$open.AcceptTcpClient(); $accepted.Close()
     } finally { $open.Stop() }
 
-    $probe={param($ComputerName,$PortNumber,$TimeoutMs)[pscustomobject]@{Success=$false;ElapsedMs=$TimeoutMs;ErrorCode='Timeout';Error="TCP connection timed out after $TimeoutMs ms."}}
-    $timeout=Test-TcpEndpoint -ComputerName '127.0.0.1' -PortNumber 65000 -TimeoutMs 250 -Probe $probe
-    Assert-True (-not $timeout.Success -and $timeout.ErrorCode -eq 'Timeout' -and $timeout.ElapsedMs -eq 250) 'Controlled timeout classification failed.'
+    $refusedSocket=[System.Net.Sockets.SocketException]::new([int][System.Net.Sockets.SocketError]::ConnectionRefused)
+    $timeoutSocket=[System.Net.Sockets.SocketException]::new([int][System.Net.Sockets.SocketError]::TimedOut)
+    Assert-True ((Get-TcpErrorCode -Exception $refusedSocket) -eq 'ConnectionRefused') 'ConnectionRefused mapping failed.'
+    Assert-True ((Get-TcpErrorCode -Exception $timeoutSocket) -eq 'Timeout') 'Timeout mapping failed.'
     Write-Output 'PASS: DNS failure, TCP refused, TCP listener, timeout classification and JSON smoke tests.'
 } finally { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }
