@@ -33,6 +33,9 @@ try {
         $accepted=$open.AcceptTcpClient(); $accepted.Close()
     } finally { $open.Stop() }
 
+    $waiter={param($WaitHandle,$TimeoutMs) return $false}
+    $timeoutResult=Test-TcpEndpoint -ComputerName '127.0.0.1' -PortNumber 65000 -TimeoutMs 250 -WaitOperation $waiter
+    Assert-True (-not $timeoutResult.Success -and $timeoutResult.ErrorCode -eq 'Timeout' -and $timeoutResult.Error -match 'timed out') 'TCP wait timeout branch failed.'
     $refusedSocket=[System.Net.Sockets.SocketException]::new([int][System.Net.Sockets.SocketError]::ConnectionRefused)
     $timeoutSocket=[System.Net.Sockets.SocketException]::new([int][System.Net.Sockets.SocketError]::TimedOut)
     Assert-True ((Get-TcpErrorCode -Exception $refusedSocket) -eq 'ConnectionRefused') 'ConnectionRefused mapping failed.'
