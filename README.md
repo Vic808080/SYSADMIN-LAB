@@ -17,12 +17,12 @@ Zero-cost CI laboratory for the SYSTEM ADMINISTRATOR ASSISTANT.
 Run #21: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46594458774
 
 - Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 17/17 PASS.
-- PowerShell 7.6.10 + Pester 5.9.0: 12/12 PASS.
+- PowerShell 7.6.10 + Pester 5.9.0: 17/17 PASS.
 - Ubuntu 26.04.1 LTS + Bash 5.3.9: Linux baseline and security smoke tests PASS.
 - Rocky Linux 9 and Debian 13 pinned container smoke tests: PASS.
 - Ubuntu PowerShell 7.6.10: DNS failure, closed TCP endpoint, local listener, deterministic timeout branch and JSON report tests PASS.
 
-See docs/VALIDATION_RESULTS.md and docs/LAB_ROADMAP.md.
+See docs/VALIDATION_RESULTS.md, docs/LAB_ROADMAP.md and docs/DAYBREAK_CODEX_SECURITY_STUDY_PLAN.md.
 
 ## Run CI
 GitHub → Actions → Cross-platform system administrator lab validation → Run workflow. Confirm public repository and standard free hosted runner. Workflow is manual-only, time-limited, and uses standard hosted runners only.
