@@ -56,8 +56,8 @@ Codex Security is presented as the workflow/context layer: repository context, t
 - [ ] Failure handling, reproducibility, artifact retention and supply-chain review.
 
 Documented CLI prerequisites from the official quickstart:
-- Node.js 22.13.0 or later.
-- Python 3.10 or later for scans and exports.
+- Node.js 22 (22.13.0 or later), 24, or 26.
+- Python 3.10 or later for scans, bulk scans, exports, scan history and saved findings.
 - Public npm package @openai/codex-security.
 - Running scans still requires Codex Security access.
 - Local sign-in can use ChatGPT account; headless use can use device authentication; CI examples use an API key.
@@ -142,3 +142,48 @@ Source review date: 2026-12-01. Product availability, access requirements, suppo
 ## 8. Current state
 
 Source pages have been reviewed and the study plan is recorded. No Daybreak model, Codex Security plugin or CLI has been installed or activated. No repository scan has been run. This is a study plan, not evidence of access or implementation.
+
+
+## 9. Additional source-verified operational details (2026-12-01)
+
+### Codex Security workflow selection
+- Diff scan is intended for a pull request, commit, branch diff or working-tree patch. It focuses on security regressions in changed code and returns findings anchored to changed code with validation/attack-path evidence.
+- Standard scan is the initial repository review workflow.
+- Deep scan is a longer, more resource-intensive repository or explicitly scoped-folder review. It repeats discovery passes, validates surviving candidates, analyses attack paths, and produces detailed reports, coverage and structural hardening guidance.
+- Do not use a deep scan as a substitute for a PR/diff review. Select the workflow that matches the target and objective.
+
+### CLI safety and data handling
+- Current documented Node support: Node.js 22 (22.13.0 or later), 24, or 26.
+- Python 3.10+ is required for scans, bulk scans, exports, scan history and saved findings.
+- The command scan ... --dry-run checks local inputs and knowledge-base paths without starting Codex, loading credentials, or probing the plugin Python interpreter. This is the first safe CLI validation step, but it does not execute a security scan.
+- A real scan uses the invoking user's local OS permissions and does not pause for approval. Remove unrelated credentials from the environment before running it.
+- Store scan output and state outside the repository in a private directory. Results can contain source excerpts and vulnerability details; dashboard/session output can also contain source or credentials. Review before sharing.
+- The documented output set includes scan-manifest.json, findings.json, coverage.json, report.md, artifacts and optional SARIF export.
+
+### Deep-scan controls
+The current documented example exposes workers, subagents, stop_after_no_new, and max_discovery_runs. Documented defaults include workers=auto, subagents=3, stop_after_no_new=6, and max_discovery_runs=60. Lowering concurrency/run limits can reduce duration and token use but may miss findings. Changes apply to new scans, not scans already running.
+
+### CI security requirements from the official example
+- Put the API key in the CI secret store and expose it only to the scan process.
+- Explicitly select API-key authentication.
+- Use minimal job permissions; the GitHub example uses actions: read, contents: read, and security-events: write only for SARIF upload.
+- Keep repository checkout credentials out of the scan context (persist-credentials: false in the example).
+- Install the CLI before checking out repository-controlled code, and invoke the installed binary by absolute path.
+- Keep scan state and output outside the checkout.
+- Do not expose scan credentials to fork-originated PRs. The documented GitLab example defaults to same-project merge requests.
+- Scan artifacts may contain vulnerable source snippets, evidence and remediation details. Apply restricted access and short retention.
+- The examples are report-only unless --fail-on-severity is deliberately added. Supported thresholds are critical/high/medium/low.
+- Full scans take longer and cost more than diff scans. This confirms that the public CLI package does not imply free scan execution.
+
+### Threat model content
+For a useful repository threat model, document:
+- entry points and untrusted inputs;
+- trust boundaries and authentication assumptions;
+- sensitive data paths and privileged actions;
+- priority areas for review.
+Deep-scan guidance additionally recommends repository SECURITY.md for architecture, trust boundaries, security invariants, finding criteria, exclusions and severity policy, and AGENTS.md for build/test/validation commands.
+
+### Current project-specific recommendation
+For SYSADMIN-LAB, start with a diff scan in advisory/report-only mode on a non-sensitive branch after access, pricing and repository data handling are verified. Initial high-value change surfaces are PowerShell command execution, filesystem paths, network handling, secrets, CI workflow permissions and future directory-service modules. A full/deep scan is a separate decision after standard-scan value and resource requirements are understood.
+
+No scan has been run and no credentials have been configured. Dry-run is not yet executed. These are source-derived study findings, not proof of product entitlement or free access.
