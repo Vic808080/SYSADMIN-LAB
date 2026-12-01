@@ -111,3 +111,25 @@ Run #20 results:
 - All three workflow jobs SUCCESS.
 
 Run #20 validates diagnostics and report generation on the stated hosted environments. It does not claim that every OS/firewall combination returns the same TCP failure subtype.
+
+
+## Deterministic TCP wait-timeout branch — successful run #21
+Date: 2026-12-01
+Workflow: https://github.com/Vic808080/SYSADMIN-LAB/actions/runs/46594458774
+
+The TCP diagnostic function now accepts an internal optional wait-operation delegate. Production behavior continues to use the real async socket wait handle. Tests inject a deterministic "wait expired" result to execute the actual timeout branch without depending on external routes or firewall timing.
+
+Additional checks:
+- Actual Test-TcpEndpoint timeout branch returns Success=false, ErrorCode=Timeout and a timeout message.
+- Stable mapping of SocketError.ConnectionRefused and SocketError.TimedOut.
+- The previous closed local endpoint test remains OS-tolerant: it must be unsuccessful and may be ConnectionRefused or Timeout depending on whether the runner rejects or silently filters loopback traffic.
+
+Run #21 results:
+- Windows PowerShell 5.1.20348.5773 + Pester 5.9.0: 17 passed, 0 failed, 0 skipped.
+- PowerShell 7.6.10 + Pester 5.9.0: 17 passed, 0 failed, 0 skipped.
+- Ubuntu 26.04.1 LTS: DNS failure, closed endpoint, local listener, actual timeout branch and JSON smoke tests PASS.
+- Linux baseline/security checks PASS.
+- Rocky Linux 9 and Debian 13 pinned container checks PASS.
+- All three workflow jobs SUCCESS.
+
+Test scope note: timeout branch is deterministically exercised by injecting the wait result. This validates script timeout handling and reporting, not a real external network path timing out.
