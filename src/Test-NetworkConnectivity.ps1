@@ -16,51 +16,141 @@ param(
 )
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+
+function Get-TcpErrorCode {
+    param([Parameter(Mandatory=$true)][System.Exception]$Exception)
+    $socketException = $Exception.GetBaseException() -as [System.Net.Sockets.SocketException]
+    if ($socketException) {
+        switch ($socketException.SocketErrorCode.ToString()) {
+            'ConnectionRefused' { return 'ConnectionRefused' }
+            'TimedOut'          { return 'Timeout' }
+            'HostNotFound'      { return 'DnsResolutionFailed' }
+            'NoData'            { return 'DnsResolutionFailed' }
+            'TryAgain'          { return 'DnsResolutionFailed' }
+            'NetworkUnreachable'{ return 'NetworkUnreachable' }
+            'HostUnreachable'   { return 'HostUnreachable' }
+            default             { return 'ConnectionFailed' }
+        }
+    }
+    return 'ConnectionFailed'
+}
+
 function Test-TcpEndpoint {
+    [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)][string]$ComputerName,
-        [Parameter(Mandatory = $true)][ValidateRange(1, 65535)][int]$PortNumber,
-        [Parameter(Mandatory = $true)][ValidateRange(100, 30000)][int]$TimeoutMs
+        [Parameter(Mandatory=$true)][string]$ComputerName,
+        [Parameter(Mandatory=$true)][ValidateRange(1,65535)][int]$PortNumber,
+        [Parameter(Mandatory=$true)][ValidateRange(100,30000)][int]$TimeoutMs,
+        [scriptblock]$Probe
     )
+    if ($Probe) {
+        $probeResult = & $Probe $ComputerName $PortNumber $TimeoutMs
+        return [pscustomobject]@{
+            ComputerName=$ComputerName; Port=$PortNumber
+            Success=[bool]$probeResult.Success
+            ElapsedMs=[long]$probeResult.ElapsedMs
+            ErrorCode=$probeResult.ErrorCode
+            Error=$probeResult.Error
+        }
+    }
+
     $client = New-Object System.Net.Sockets.TcpClient
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
+    $waitHandle = $null
     try {
         $async = $client.BeginConnect($ComputerName, $PortNumber, $null, $null)
-        $connected = $async.AsyncWaitHandle.WaitOne($TimeoutMs, $false)
-        if (-not $connected) {
-            return [pscustomobject]@{ ComputerName=$ComputerName; Port=$PortNumber; Reachable=$false; ElapsedMs=$watch.ElapsedMilliseconds; Error='Timeout' }
+        $waitHandle = $async.AsyncWaitHandle
+        if (-not $waitHandle.WaitOne($TimeoutMs, $false)) {
+            return [pscustomobject]@{
+                ComputerName=$ComputerName; Port=$PortNumber; Success=$false
+                ElapsedMs=[long]$watch.ElapsedMilliseconds
+                ErrorCode='Timeout'; Error="TCP connection timed out after $TimeoutMs ms."
+            }
         }
         $client.EndConnect($async)
-        return [pscustomobject]@{ ComputerName=$ComputerName; Port=$PortNumber; Reachable=$true; ElapsedMs=$watch.ElapsedMilliseconds; Error=$null }
+        return [pscustomobject]@{
+            ComputerName=$ComputerName; Port=$PortNumber; Success=$true
+            ElapsedMs=[long]$watch.ElapsedMilliseconds; ErrorCode=$null; Error=$null
+        }
     }
     catch {
-        return [pscustomobject]@{ ComputerName=$ComputerName; Port=$PortNumber; Reachable=$false; ElapsedMs=$watch.ElapsedMilliseconds; Error=$_.Exception.GetBaseException().Message }
+        $baseException = $_.Exception.GetBaseException()
+        return [pscustomobject]@{
+            ComputerName=$ComputerName; Port=$PortNumber; Success=$false
+            ElapsedMs=[long]$watch.ElapsedMilliseconds
+            ErrorCode=(Get-TcpErrorCode -Exception $baseException)
+            Error=$baseException.Message
+        }
     }
-    finally { $watch.Stop(); $client.Close() }
-}
-if ([string]::IsNullOrWhiteSpace($OutputPath)) { throw 'OutputPath cannot be empty.' }
-if (-not (Test-Path -LiteralPath $OutputPath)) { New-Item -Path $OutputPath -ItemType Directory -Force | Out-Null }
-$results = New-Object System.Collections.Generic.List[object]
-foreach ($hostName in $Target) {
-    $addresses = @(); $dnsError = $null
-    try { $addresses = @([System.Net.Dns]::GetHostAddresses($hostName) | ForEach-Object { $_.IPAddressToString }) }
-    catch { $dnsError = $_.Exception.GetBaseException().Message }
-    $results.Add([pscustomobject]@{ Target=$hostName; Check='DNS'; Success=($addresses.Count -gt 0); Addresses=($addresses -join ';'); Port=$null; ElapsedMs=$null; Error=$dnsError }) | Out-Null
-    foreach ($portNumber in $Port) {
-        $tcp = Test-TcpEndpoint -ComputerName $hostName -PortNumber $portNumber -TimeoutMs $TimeoutMilliseconds
-        $results.Add([pscustomobject]@{ Target=$hostName; Check='TCP'; Success=$tcp.Reachable; Addresses=$null; Port=$portNumber; ElapsedMs=$tcp.ElapsedMs; Error=$tcp.Error }) | Out-Null
+    finally {
+        $watch.Stop()
+        if ($waitHandle) { $waitHandle.Close() }
+        $client.Close()
     }
 }
-$report = [ordered]@{
-    Metadata = [pscustomobject]@{
-        ComputerName=[Environment]::MachineName; CollectedAt=Get-Date
-        PowerShellVersion=$PSVersionTable.PSVersion.ToString(); PSEdition=$PSVersionTable.PSEdition
-        Targets=$Target; Ports=$Port; TimeoutMilliseconds=$TimeoutMilliseconds; ReadOnly=$true
+
+if ($MyInvocation.InvocationName -ne '.') {
+    if ([string]::IsNullOrWhiteSpace($OutputPath)) { throw 'OutputPath cannot be empty.' }
+    if (-not (Test-Path -LiteralPath $OutputPath)) { New-Item -Path $OutputPath -ItemType Directory -Force | Out-Null }
+
+    $results = New-Object System.Collections.Generic.List[object]
+    foreach ($hostName in $Target) {
+        $addresses = @()
+        $dnsError = $null
+        try {
+            $addresses = @([System.Net.Dns]::GetHostAddresses($hostName) | ForEach-Object { $_.IPAddressToString })
+            if ($addresses.Count -eq 0) { throw 'DNS returned no addresses.' }
+        }
+        catch {
+            $dnsError = $_.Exception.GetBaseException().Message
+        }
+
+        $results.Add([pscustomobject]@{
+            Target=$hostName; Check='DNS'; Success=($addresses.Count -gt 0)
+            Address=($addresses -join ';'); Port=$null; ElapsedMs=$null
+            ErrorCode=$(if ($dnsError) { 'DnsResolutionFailed' } else { $null })
+            Error=$dnsError
+        }) | Out-Null
+
+        if ($addresses.Count -eq 0) {
+            foreach ($portNumber in $Port) {
+                $results.Add([pscustomobject]@{
+                    Target=$hostName; Check='TCP'; Success=$false; Address=$null
+                    Port=$portNumber; ElapsedMs=0
+                    ErrorCode='DnsResolutionFailed'
+                    Error='TCP check skipped because DNS resolution failed.'
+                }) | Out-Null
+            }
+            continue
+        }
+
+        foreach ($address in $addresses) {
+            foreach ($portNumber in $Port) {
+                $tcp = Test-TcpEndpoint -ComputerName $address -PortNumber $portNumber -TimeoutMs $TimeoutMilliseconds
+                $results.Add([pscustomobject]@{
+                    Target=$hostName; Check='TCP'; Success=$tcp.Success; Address=$address
+                    Port=$portNumber; ElapsedMs=$tcp.ElapsedMs
+                    ErrorCode=$tcp.ErrorCode; Error=$tcp.Error
+                }) | Out-Null
+            }
+        }
     }
-    Results = @($results.ToArray())
+
+    $report = [ordered]@{
+        SchemaVersion='1.1'
+        Metadata = [pscustomobject]@{
+            ComputerName=[Environment]::MachineName
+            CollectedAt=(Get-Date).ToString('o')
+            PowerShellVersion=$PSVersionTable.PSVersion.ToString()
+            PSEdition=$PSVersionTable.PSEdition
+            Targets=$Target; Ports=$Port
+            TimeoutMilliseconds=$TimeoutMilliseconds; ReadOnly=$true
+        }
+        Results = @($results.ToArray())
+    }
+    $reportFile = Join-Path $OutputPath 'NetworkConnectivity.json'
+    $report | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath $reportFile -Encoding UTF8
+    Write-Output "Report: $reportFile"
+    Write-Output "Checks: $($results.Count)"
+    exit 0
 }
-$reportFile = Join-Path $OutputPath 'NetworkConnectivity.json'
-$report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $reportFile -Encoding UTF8
-Write-Output "Report: $reportFile"
-Write-Output "Checks: $($results.Count)"
-exit 0
