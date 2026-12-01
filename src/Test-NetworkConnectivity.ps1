@@ -152,5 +152,5 @@ if ($MyInvocation.InvocationName -ne '.') {
     $report | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath $reportFile -Encoding UTF8
     Write-Output "Report: $reportFile"
     Write-Output "Checks: $($results.Count)"
-    exit 0
+    return
 }
