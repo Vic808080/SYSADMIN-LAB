@@ -31,3 +31,8 @@ GitHub → Actions → Cross-platform system administrator lab validation → Ru
 Scripts collect information and write reports only; they do not change operating-system, network, security or directory configuration. Reports may contain hostnames, domains, service identities, IP addresses, MAC addresses, user/group names and hardware inventory. Never publish generated reports or actual infrastructure configuration.
 
 The CI suite validates generic code on ephemeral hosted runners. It does not validate live AD DS/DNS/DHCP, Rocky Linux/Debian, or the user's production environment.
+
+## AI-assisted cybersecurity study
+- OpenAI Daybreak / Codex Security study plan: [docs/DAYBREAK_CODEX_SECURITY_STUDY_PLAN.md](docs/DAYBREAK_CODEX_SECURITY_STUDY_PLAN.md).
+- Defensive-first scope: Daybreak Blue and Codex Security. Daybreak Red remains theory-only until written authorization and safeguards are approved.
+- No plugin/CLI installed, no credentials configured and no scan or dry-run executed. Access and pricing remain unverified; project budget remains EUR 0.00/month.
